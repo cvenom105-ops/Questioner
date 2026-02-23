@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EHS Compliance Assessment</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --navy:      #0B1D3A;
+      --navy-mid:  #122447;
+      --navy-light:#1B3468;
+      --teal:      #00C49A;
+      --teal-dim:  #00A882;
+      --white:     #FFFFFF;
+      --off-white: #F4F7FB;
+      --grey-100:  #E8EDF5;
+      --grey-300:  #B0BBCC;
+      --grey-600:  #5F6E85;
+      --error:     #E84B4B;
+      --card-bg:   #FFFFFF;
+      --body-bg:   #F0F4FA;
+      --text:      #0B1D3A;
+      --text-muted:#5F6E85;
+      --border:    #D6DEED;
+      --shadow:    0 4px 24px rgba(11,29,58,.10);
+      --shadow-lg: 0 12px 48px rgba(11,29,58,.16);
+      --radius:    16px;
+      --transition:all .28s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --card-bg:   #122447;
+      --body-bg:   #0B1D3A;
+      --text:      #E8EDF5;
+      --text-muted:#8FA5BF;
+      --border:    #1B3468;
+      --shadow:    0 4px 24px rgba(0,0,0,.35);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,.5);
+      --grey-100:  #1B3468;
+    }
+
+    /* ─── Reset ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--body-bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      padding-bottom: 80px;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────── */
+    .site-header {
+      background: var(--navy);
+      padding: 0 24px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,.25);
+    }
+    .header-inner {
+      max-width: 860px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      height: 42px; width: auto;
+      display: flex; align-items: center;
+    }
+    .logo-icon img {
+      height: 42px; width: auto;
+      object-fit: contain; border-radius: 6px;
+      background: white; padding: 3px 5px;
+    }
+    .logo-text { color: var(--white); font-weight: 600; font-size: 15px; line-height: 1.2; }
+    .logo-text span { display: block; font-weight: 300; font-size: 12px; color: var(--grey-300); }
+
+    .dark-toggle {
+      background: none; border: 1.5px solid rgba(255,255,255,.2);
+      border-radius: 50px; padding: 6px 14px;
+      color: var(--white); font-family: 'DM Sans', sans-serif;
+      font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: var(--transition);
+    }
+    .dark-toggle:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* ─── Progress Bar ───────────────────────────────────────── */
+    .progress-wrap {
+      background: var(--navy-mid);
+      padding: 0 24px 16px;
+    }
+    .progress-inner { max-width: 860px; margin: 0 auto; }
+    .progress-labels {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--grey-300);
+      padding-bottom: 8px; padding-top: 4px;
+    }
+    .progress-track {
+      height: 6px; background: rgba(255,255,255,.12);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--teal), #67EAC4);
+      border-radius: 99px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── Hero Banner ────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      padding: 52px 24px 40px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse at 70% 30%, rgba(0,196,154,.08) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,196,154,.15); border: 1px solid rgba(0,196,154,.3);
+      color: var(--teal); border-radius: 99px;
+      padding: 5px 14px; font-size: 12px; font-weight: 600;
+      letter-spacing: .05em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(26px, 5vw, 40px);
+      color: var(--white); line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      color: var(--grey-300); font-size: 15px; max-width: 520px;
+      margin: 0 auto; line-height: 1.6;
+    }
+
+    /* ─── Main Layout ────────────────────────────────────────── */
+    .main { max-width: 860px; margin: 0 auto; padding: 32px 24px 0; }
+
+    /* ─── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg); border-radius: var(--radius);
+      padding: 28px 32px; margin-bottom: 20px;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      animation: slideUp .5s cubic-bezier(.4,0,.2,1) both;
+      transition: box-shadow .28s, border-color .28s;
+    }
+    .card:hover { box-shadow: var(--shadow-lg); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    /* stagger each card */
+    .card:nth-child(1) { animation-delay: .05s }
+    .card:nth-child(2) { animation-delay: .10s }
+    .card:nth-child(3) { animation-delay: .15s }
+    .card:nth-child(4) { animation-delay: .20s }
+    .card:nth-child(5) { animation-delay: .25s }
+    .card:nth-child(6) { animation-delay: .30s }
+    .card:nth-child(7) { animation-delay: .35s }
+    .card:nth-child(8) { animation-delay: .40s }
+    .card:nth-child(9) { animation-delay: .45s }
+    .card:nth-child(10){ animation-delay: .50s }
+    .card:nth-child(11){ animation-delay: .55s }
+
+    .section-title {
+      font-size: 11px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--teal);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ─── Form Fields ────────────────────────────────────────── */
+    .field-group { margin-bottom: 20px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 8px; letter-spacing: .02em;
+    }
+    .field-label .req { color: var(--teal); margin-left: 2px; }
+    .text-input {
+      width: 100%; border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 12px 16px;
+      font-family: 'DM Sans', sans-serif; font-size: 15px;
+      background: var(--off-white); color: var(--text);
+      transition: var(--transition); outline: none;
+    }
+    [data-theme="dark"] .text-input { background: rgba(255,255,255,.04); }
+    .text-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,196,154,.15);
+      background: var(--card-bg);
+    }
+    .text-input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(232,75,75,.12); }
+    textarea.text-input { resize: vertical; min-height: 110px; }
+
+    /* ─── Question Header ────────────────────────────────────── */
+    .q-number {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: var(--white); font-size: 13px; font-weight: 700;
+      margin-right: 10px; flex-shrink: 0;
+    }
+    [data-theme="dark"] .q-number { background: linear-gradient(135deg, var(--teal-dim), var(--teal)); color: var(--navy); }
+    .q-header { display: flex; align-items: flex-start; margin-bottom: 18px; }
+    .q-text { font-size: 15.5px; font-weight: 500; line-height: 1.55; padding-top: 4px; }
+
+    /* ─── Radio Options ──────────────────────────────────────── */
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-label {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px; border-radius: 10px;
+      border: 1.5px solid var(--border);
+      cursor: pointer; transition: var(--transition);
+      font-size: 14.5px; position: relative;
+    }
+    .option-label:hover {
+      border-color: var(--teal);
+      background: rgba(0,196,154,.05);
+    }
+    .option-label input[type="radio"] { display: none; }
+    .radio-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--grey-300);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: var(--transition);
+    }
+    .radio-dot::after {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--teal); opacity: 0; transform: scale(0);
+      transition: var(--transition);
+    }
+    .option-label:has(input:checked) {
+      border-color: var(--teal);
+      background: rgba(0,196,154,.07);
+    }
+    .option-label:has(input:checked) .radio-dot {
+      border-color: var(--teal);
+    }
+    .option-label:has(input:checked) .radio-dot::after {
+      opacity: 1; transform: scale(1);
+    }
+    .option-key {
+      font-weight: 700; color: var(--teal); font-size: 13px;
+      min-width: 18px;
+    }
+
+    /* ─── True/False Toggle ──────────────────────────────────── */
+    .tf-group { display: flex; gap: 12px; }
+    .tf-label {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 14px 20px; border-radius: 10px;
+      border: 1.5px solid var(--border); cursor: pointer;
+      font-size: 14px; font-weight: 600; transition: var(--transition);
+      user-select: none;
+    }
+    .tf-label input[type="radio"] { display: none; }
+    .tf-true { color: #00A882; }
+    .tf-false { color: #C94545; }
+    .tf-label:hover { border-color: var(--grey-300); background: var(--grey-100); }
+    .tf-label:has(input:checked).tf-true {
+      border-color: #00C49A; background: rgba(0,196,154,.1);
+    }
+    .tf-label:has(input:checked).tf-false {
+      border-color: #E84B4B; background: rgba(232,75,75,.08);
+    }
+    .tf-icon { font-size: 18px; }
+    .tf-check {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--border); display: none; flex-shrink: 0;
+      align-items: center; justify-content: center;
+    }
+
+    /* ─── Error Message ──────────────────────────────────────── */
+    .field-error {
+      font-size: 12px; color: var(--error);
+      margin-top: 7px; display: none; align-items: center; gap: 5px;
+    }
+    .field-error.show { display: flex; }
+
+    /* ─── Submit Area ────────────────────────────────────────── */
+    .submit-area { text-align: center; padding: 16px 0 40px; }
+    .btn-submit {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+      color: var(--navy); font-family: 'DM Sans', sans-serif;
+      font-weight: 700; font-size: 15px; border: none;
+      padding: 16px 48px; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,196,154,.35);
+      transition: var(--transition); letter-spacing: .02em;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,196,154,.5);
+    }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit svg { transition: transform .3s; }
+    .btn-submit:hover svg { transform: translateX(4px); }
+
+    /* ─── Success Screen ─────────────────────────────────────── */
+    #success-screen {
+      display: none; max-width: 600px; margin: 60px auto; padding: 24px;
+      text-align: center; animation: fadeIn .6s ease both;
+    }
+    @keyframes fadeIn { from {opacity:0;transform:scale(.95)} to {opacity:1;transform:scale(1)} }
+    .success-card {
+      background: var(--card-bg); border-radius: 24px;
+      padding: 56px 40px; box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .success-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), #67EAC4);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 28px; font-size: 36px;
+      box-shadow: 0 8px 32px rgba(0,196,154,.3);
+      animation: bounceIn .6s cubic-bezier(.68,-.55,.265,1.55) .2s both;
+    }
+    @keyframes bounceIn {
+      from { opacity:0; transform:scale(0.5); }
+      to   { opacity:1; transform:scale(1); }
+    }
+    .success-card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px; color: var(--text); margin-bottom: 14px;
+    }
+    .success-card p { color: var(--text-muted); font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .score-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,196,154,.1); border: 1px solid rgba(0,196,154,.3);
+      color: var(--teal); border-radius: 99px; padding: 8px 20px;
+      font-weight: 700; font-size: 16px; margin: 20px 0 28px;
+    }
+    .btn-restart {
+      background: var(--navy); color: var(--white);
+      border: none; border-radius: 50px; padding: 13px 36px;
+      font-family: 'DM Sans', sans-serif; font-weight: 600;
+      font-size: 14px; cursor: pointer; transition: var(--transition);
+    }
+    .btn-restart:hover { background: var(--navy-light); transform: translateY(-1px); }
+
+    /* ─── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .card { padding: 22px 18px; }
+      .tf-group { flex-direction: column; }
+      .hero { padding: 36px 18px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-icon"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBw8QEhUQEhAVFhUWFxUVGRcVFRYbFRYVFxUXFhgWFhYdHSggGBolGxUWITEhJSkrLy4uFx8zODMtNygvLisBCgoKDg0OGxAQGislICUuLS0wLS8uLi0tLS0tLS0tLS0tLS4tLS8tLS0tLi0tLy0tLS0tMC0vLS0tLS0tLy0vLf/AABEIAOEA4QMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAABQYCAwQHAf/EAEcQAAIBAwEEBgcDCAcJAQAAAAECAAMEEQUGEiExB0FRYXGBEyIycpGhsUJSghQjM2KSwdHSQ1STorLC0xUWFzVEc7PD4VP/xAAaAQEAAgMBAAAAAAAAAAAAAAAAAwQCBQYB/8QAPhEAAgEDAQMJBwIEBAcAAAAAAAECAwQRBRIhMQZBUWFxgZGhsRMUIjLB0fBC4RUjM1JDgrLxFjQ1U2KSwv/aAAwDAQACEQMRAD8A9xgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIBxXGr2tPg9xSX3qiD6mTQtq0/lg32JkUq1OPzSS7zlO1Gn/wBco/2i/wAZN/D7r/ty8DH3qj/evE+rtNp5/wCso+dRR9TPHYXK/wAOXgx71R/vXidttf0Kv6OtTf3HVvoZBOjUh80Wu1EkakJfK0zpkZmIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAQGt7XWlrlS2+4+wmCQf1jyX690vW+n1q29LC6WUbjUaNDc3l9CKRqnSDeVMikFojuG8/7TDHwE3VDSKEfnzLyX53mmq6xWn8iUfN/ncVi+1O4rfpa1R+5mJHkOQm1pUKVP5IpdxRnXq1Pmk2cDSyjFGEzPRB6fIM0S2m7TX1v+juXx91jvL4brZA8sSpWsLat88F2rc/It0rmtDhJ+peNA6SkchLunuHl6RMlPxLzXxGfKaK60KUVtUHnqfHufB+RtKOop7qix1l/o1ldQ6MGVhkMpBBB6wRzE0EouL2ZLDNkmmsozmJ6IAgCAIAgCAIAgCAIAgCAIAgCAIBqurlKSGpUYKqjJJ5CZQhKctmKyzGc4wi5SeEjzPabbOrXzTok06XLI4O/ifsjuHn2TobTToU/invfkjl73Vp1W40t0fNlQabdGqNbSRGSNbSRGaNbSRGSMJmZHyDJIQSJCCZREEsYlk2N2rqWL7rEtQY+snPdzzdOw9o6/HjNZqOnRuo5W6a4Pp6n+bi7b1nSfUe00KyuqujBlYBgRyIIyCJxcouLcZLejbpprKM5ieiAIBpu7lKSNVqMFRQWYnkAJ5KSisskpUp1ZqEFlvckeRbSdJVzVYpan0VMcmwDUbvJOQvgOPfNVVvZN4huR3dhyaoUoqVx8UujmX37/AAK5T2o1FW3he1899ViP2ScfKV/b1F+pm3lpdk449lHwXrxJaz6Q9TTnWVx2PTX6rgyRXtVc+ShV5PWE+EWuxv65Juz6Va4/SWtNvcdk+RDSVai1xia6ryVpP+nUa7Un9ics+k+yb9JSrU+/CsPkc/KTx1Cm+OTW1eTF1H5JRfivVY8ybtNstNq8rtF/7mU/xgSeNzSlwka6ro19T40m+zf6ZJqhcI4yjqw7VII+IkyafA186coPEk12myemAgCAIBi7hQWJAABJJ5ADmTPUm3hHjaSyzyfa7aJrt91SRRU+qPvH77Dt7Owec6SytFRjl/M/zBx+o37uZ7MflXDr6yutNijXI1tJEZo1tJEZIwCFjgAknkAMk+Uzyksskim3hEjb7M39T2bWr+JSo+LYkMr+2hxqLxz6FuFnXlwg/Q6f9x9T/qx/tKX80j/i1n/f5P7Ev8Ouf7fNfc57nZPUaYy1pU/CA/yUmSQ1K1nwqLv3eodlXit8X6+hDVabId1lKsOpgQR5HjLikpLMXlCMGnhmM9yWI0xPMkqgJ6SKJ6l0T6uXpPascmkd9PcYnI8m/wAU5bXbZRqKsv1bn2r7r0L1s92yX6aAtCAIB5t0yaoypRtVOA+aj94UgKPDJJ/CJr76bSUTr+SlrGU513zbl38fzrPKRNYdsZCDwzExZizasxZizMCYmJkBPDEzpMUO8pKntUkH4ieqTTymYySksS3rrJW12p1Gl7F3V/EQ/wDjBk8butH9RSqaXZVfmpR7t3pgmbTpMv09tKVQe6Vb4g4+Usx1CouKRrqvJm0n8jlHvyvNfUmrTpWo/wBLa1F/7bK313ZZjqEXxRr6nJSr/h1E+1NemSbtOkPS6mM1ihPU6MPmAR85PG7pPnNdV5PX8OEM9jX+5G7bbT0alIULesj7/FyjA4UclOOWT8h3zcaY6Mp7bkt3BZRyuu217Rpez9lNZ4vZeMduChtOjRxRraSIyR8o0XqMERSzMcAAZJPdMnJRW1J4RLCEpyUYrLL7oPR4MB7tsnn6NDwHczjn5fGaW51h/LRXe/ovv4HQWujpfFWfcvq/sXWw02hQG7SpIg/VUAnxPM+c01WvUqvM5Nm5p0oU1iCSOuREggCAcmo6bQuF3K1JXH6wBx3g8we8SWlXqUntU5NMxlCMliSPK9utjhZYr0STRJCkE5amx5cetTyyePLnmdRp2pu4/l1Pm9f3KkrZReUU6bdMx9mJlk92C29F9UrfqB9qnUU+HBvqomp1pZtX1Nfb6ktJYkexzjyyIAgHlvTRZNvW9fHq4amT2NneHxG9+zNbfxeVI7TknWjs1KXPuf0fhu8TzITXHYmYnh4bFmLMWbBMSM2KsxbMWzYFmOTDJ9xPBkxZZ7k9TNTCZozTNLiZokRrMyM0YGZHpklZl5MR4EiWKVScPlk12Noq17WhW/qwjLtSfqbRfVRw3/iAf3TZU9Su48Kj79/rk0dfkxpNX5reK7Mx/wBLRMaDtXcWbF6aUSxGMuhJA7AQwx/8Enq6jcVkozlldn2KEOSWm0W5UouLfXn1yWa36WLke3a0m91mX670wU2zCpydpfpm+9J/Y76PSyv27Jh7tUH6qJIt5Vnyfa+Wp5fuzrTpVtOu2rjw9Gf84mag2V5aHVX64+f2Ny9KVif6G4H4af8AqSRW8mRS0asv1R8/sYv0pWfVb1z5Ux/nk0bGb515/Ywel1FxkvP7HHcdKg/o7Q+L1MfIKfrLNPTM/NLyI3YuPGRVtotr7u+X0dQqtPOdxAQCRy3iSSceQ7pt7Syo0HtR3vpZDKgkQE2SkQSpITPJG4Fz6KbUveNUxwp0mOf1mKqB8N74TUa3USt1Hpfp+I8UcM9dnKGYgCAcWr6ZSu6TUKq5Rh5g9TKeogzCcFOOyyxa3VS2qqrTe9fmGeRax0bX9Fj6FRWTPAqVVsfrKxHHwJmrqWVSL+Hed5a8pLSrH+a9h+K7mvrgiKuyWpJzs6v4V3v8OZA7eqv0svx1aylwqx73j1Oapo92nt21dfGlUH1EjdGov0sljeW8/lqRf+Zfc5wMHB59h5/CQtNEvNk3KsjbI2zaqzBswbPu7GTzJ8ZIyeqRpdJmmSJnPUElRLFmhpmiVGuZHok0TCQk8SCRkJYiiCTMhLEUV5MyEniiGTMhJ4IhkzIS1ArzMxLcCtM+iW4MqVEZS1FlOcBJ4sqygJKmQyiez9HugtZ2+9UGKtUh2HWox6iHvAJJ72M5LU7tV6uI/Kty+rIHx3FpmtPBAEAQBAEAQDRc2dKqMVKaOOx1BHzExlGMuKJKdapTeYSa7HgrWrbAWVUE0lNF+op7Hmh4Y8MSpWsKVRbtzNxba/dUnio9tdfHx++TznVdHrWtQ0qo4jiCPZZeplPZNBcUZUZbMjrba8p3NNVKb3ea6mcopyvtE20fDTjaPVIk9L2UurumatEIQGKkFsNkAHljHIjrl+3tKlaG1HBTuNVoWtRQq5y1nhuNF5sRqa/9Kx71amfkGzJvcqy5iSlrdjL/ABEu1NfQhbnQb2nnftKw7zSfHxxiHRqLjFmwhqFrP5asf/ZEYykcCMeM8w095bjKM1mLyjGSxMZASxEryMxLMUV5MyEsxRXkzISeKIGzISeKImzISeJDI+y1EgkZCWYsrSRlLMWV5o6dO0+tcN6OjSao3Yo5e8eSjvMzlWhTWZvCKtTEVlnp+x2wa2xFe5IeqOKoOKUz2n7zD4DqzwM0d7qbqJwpbo9PO/sihUqbW5F4moIRAEAQBAEAQBAEAQCu7caUK9uXA9ell1PXu/bHwGfECUNRoe0otrit/wBzbaPdOjcKL4S3P6Hl4pzldo7LaPppzzaG0Xboyq4Nal27jj5q3+Wb7RqudqHec7yghlU59q+q+pe5vDmT4wzwgNZPIrm33HamRxVmX9kkfum5ypxyzhNmVCo4xbTTa3buDOZ7Ok3Omp8VEq1KNJ8YrwRsKOr6hS+SvUX+eX3Nb6RbtzpDyyPpKkqFJcImzpcp9Whwrt9qi/VFn0PYfTLqiG3HVx6rbtRufUcHPMYMh2Ip7jprHlLeVaScpJtcdy+mDfU6KrL7Ne4HiaZ/yTJbi9/Hq74xj5/c5n6KKX2btx401P0IkiqY5j1a7PngvFnO3RO3VejzoH/Ukir45jL+Nrnp+f7Gv/hTW/rif2TfzyRXSXMePWIP9D8f2Ml6KqvXer5UT/qSRXqX6fP9iN6tH+zz/Y7aHRXS+3d1D7iKv13p7/EZLhFEEtSk+EV+eBNWHR/p1LiabVD21XJ+KjCn4SOeoV5cHjsKs7urLnx2FktrenSUJTRUUclUAAeQlSUnJ5k8ldtvezbMTwQBAEAQBAEAQBAEAQD4wB4GAng8j1Sx9DWqUvusQPd5r8iJxF1T9lVlDof+x3dvX9rSjU6V58/mc25K+SbaJ3YmruXSj76sny3h81E2ek1dm5S6U19foa3V47ds+pp/T6npM6w5AQCgba2Ho6/pQPVqDP4l4H5YPxl2hU+DHQcxq1vsVttcJeq/PUgAInM1yRmolScyaMSS0fUHt3314g8GXqYfx7DKUq2y8l+2qSpSyi+6dqVKuuUbj1qfaHiP3yenVjU+Vm/p1Y1FlHZJCQQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAo+3lliolYD2xun3l5fI/3ZzWuUdmcai593h+eR0ejVs05U3zb/H88yr7s0WTdZOjTavo6tN/uup8sjPyk9tU2K0ZdDRFXh7SlKPSmesTuzhxAOHWdOW5pGmeB5qexhyP7vAzKMtl5K91bqvTcH3dp5tWt2psUcYZTgiezmcu6bhJxlxQUSlUmSxiblE19WZZhE6KJKkEEgjrBwR5zXVKjTymXKaxwJu01+uvBsOO8YPxEQ1ivT3PEu3j4r7GwhJ85J0tokPtU2HgQf4SzHlFS/XBrsw/sWFHJvGu0vuv8B/GZf8AElr/AGy8F9zNUZM+NridSN54Ejnymt18sJPwX1ZIraT5znq6y59lQvzM1tflNXlupxUfN/ReRPC0jzs43u6pOS7fEj6TTz1K7nLadWXc8eS3FlUaa3YRL6Res+VbiRxz2jvnW6DqdS5jKnVeZR356V+xRuqKg048GSU6EqCAIAgCAIAgCAIAgCAIBD7V2npbZ+HFPXH4ef8AdJmv1Sj7W2l0rf4fsX9NrezuF0Pd4/uedTizrD4RB6eradUL0qbHmyIT4lQZ39CbnSjJ86T8jiK8VGrKK5m/U6JKRCAROu6IlyMj1ag5N1Edjd30mMllFS6tI1lng+kpN1Z1KLblRSp+R7wesTXVm4veah0ZU3iSPiCa6rMnhE3IJrqsi1BG5BKFRluCNyyrMtwNiyuyzE2LMGTxMxMSZH2DImdDtyMuRjIwPDnmdlybsp01KvNYysLs6fsa+8qJ4iiWnUlIQBAEAQBAEAQBAEAQBAPjKCCDyPCeNZWGep4eUee6ps5XpMdxGdOoqMnHYQOOZyF3pdalN7EXKPNjf5HVW2pUasfiaT587jLS9ma9VhvqaadZbgxHYF558Zla6TWqSTqLZj18fA8udTo04/A9p9XDxL+iBQABgAAAdwnWpJLCOWbbeWZT08EAQDVc2yVRuuoYd/7uyYygpLDRjKEZLEkQN3ssvOk+P1W4j48/rNbX07a3wfiVnar9LI2rolwn9HnvUg/Ln8pp6+n3Mf057PzJ6qUkaTb1F5ow8VI/dNTUo1VxhJdz+xPFH1VPZKck+gswRuSmx5KT5GYKhVl8sW+5k8WjqpWFZuVNvMY+ssU9KvKny0337vXBIqsFxZ20dGc+0wHzM2dDk1Xl/Vko9m9/ReZi7uK4IkLfTKSccbx7T/DlN/aaJaW+/Z2n0vf5cCvO4nLqO2bcgEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAEAQBAIbXNqLOyZUr1CrMN4AIzcM46hIqleFN4kzYWel3N3Fyoxylu4pepGf8RtK/wD3b+yqfyyL3yl0lz/hzUP7F4r7nVpe2un3NVaFKsS75wCjjOAWPEjHIGZwuac3spkFxot5b03VqRwlx3rs6SxSc1RpvLpKNN6rnCorOxwThVGScDnwE8lJRWWSUqUqs1Thxbwu1nJoet296hqUHLKrbpJVl9bAPIjsImFOrGosxJ7yxrWk1CssNrPFP0JGSFQQBAIvRtoLS8LrQqhzTIDcGHPOCMjiOB4iR06sJ52XwLt3p9xaqLrRxtcOH4iIfpE0sEj054cP0dT+WRe90ukvLk7ftZ2F4r7nRp23GnXFRaNOsS7nCg03GTjPMjHVPY3NOTwmRV9DvaFN1Jx3LjvX3LHLBqRAEAQBAEAQBAOXVL1bejUrsCRTRnIHMhRnAmM5bMXJ8xNb0HXqxpR4yaXiRGx21C6jTdxSNMo26QTvDiMghsD4Y4SKhXVVN4wX9V0uVhOMXLaTWejy3lhk5qhAEAQBAEAQCL1bZ6zu2Vq9EOVGASWGBnOOBEjnRhPfJF211C5tU40Z4T7Dy3afRbalq1C2SkFpM1AMmWwd6phuOc8RNbWpxjXUUt247TTr2vV0upWnLMkpYe7mW4tW0I0vRtyvTtQa53vRgM3ZhmYknAwccs8fMWavsqGJKO80lj/ENW2qU6vwbtp4Xcu0iG281emouKtiooEjj6OooweXrknGeGCRxkXvVZLacdxfWg6bUk6NOs9vtT8seWSW2k2oe6001rSlvrUFSlWBBLUV9G28Tg4GOByeGCJLVrudLMF29RRsNLjb6gqdzLDWHH/yeVjj6FT2H1rU7ei62lmKyGoSW3HOG3VGPVI6gD5yrb1KsYtQjk3msWVjXrRlc1dl44ZS3ZfSj0HX9rRY2tKrWpfn6ijFEHk+6C2T1KCe/mPGXqlx7OCclvfMcrZaT75czp0pfBF/N1Z3d7KtR2+1VVFxVsAbc8d5adRfVPIhySMd+MGV1dVV8TjuN1PQNPlJ0adb+Z0ZT39m71LFsHtbV1E3AemqimVKbuc7r7+A2SckbvMY58pPbV3VzlcDVazpNOwVPZk25ZznpWOHiVroX/SXPu0/q8r2HGRuOVv9Ol2v6EHsNT05qtf8u3N3hub7Ecd45xg+Eht1Tcn7Q2OsSvY0qfumc8+FnmPQtBsNDasrWopGqmWG67EjqJwT3y9ThQ2vgxk5W9uNVVJq42lF7t6X2IjXukOvbXla2FurhcKmC2+XIU5PPI4ngBnlxkVS7lCo44L9lyepXFpCs5tN73wxjf8Amc9xxHpB1O2dTeWQWm3VuOjY690sSCR2fSYe91YP447iwuT9hcQatq2ZLrTXfhLxLzqe0lvQtBekk02VSgHtOWGVUA8j9MHsl2daMYbfMc3b6bWrXXuyWJJvPQscWUqltrrVZTcUbFTQGT7DsSBzw28N7xAlNXNeS2ox3HRS0XTKUlRq1nt9qXlh472WrZra2ne21Ssq7tSkCXpk5wd0kEH7pwePcZZpXCqQbXFGk1DSZ2dxGnJ5jLg/znRT7LpJvq6ClRtVe5LH2VYoKYA+zvZznPHOBgSrG8qSWEt5vqvJu0ozdSpUappc7Wc9uPpkmdU23r2VrT/KaK/ldTePowcKqhiA78TjI6s8cHlJZ3MqcFtr4ma+30SleXMvYTfso4+LnbxvS4ePqRVHb7VKIFa5sfzJx6wp1E58sMxI8jzkauqsd847i9LQNPq5p29b41zZT8lh/Ym9mtr6t1ZXVzVpU80RUIVchWUU98K2SfDPyktK4c6cpNcDXahpFO2vKNCnJ/Hje+K34yuBn0fa+lazq1npUaC0nbe9Eu7TwFDlt3jx4/Ke21VSpttJY6DHXLCVK7hThKU3JLG08vjjGSH/AN+tSu3b/Z9kGpr1upJPZkhgqk/d4mRe9VZv+XHcX/4FY2sF75VxJ8y3fRt9u4mtjdszeVGtril6K4TPq8QGx7QAPFWHYcyahc7b2ZLDNdqujK1gq9GW1TfP0dHDc11kRf7dX1e4e30+2VxTLAlgWLbpwW4MAq55Zznhy5SKV1UlNxprgX6OhWlG3jWvajW1jct2M83B5ZLbJbR6hWrG3u7I0yFLekCuq8MYBDZBznmD5dklGtUlLZnHBR1PTrOjRVa2rbW/GMpvy+qLjLZoBAEAQDyjbL/nlt71t/5JrK//ADEe47fSv+jVeyfofOkwCnqdtWrDNHdpZ4ZBVKpLrjr4Hl+sIu91aLfDd6nvJ/M9Oq06b+PMvFxWH+dBf9a1izFpUqvVRqTU2HBgfSbykbqjrJ5S9UqQ2G29xy9pZ3LuowhFqSa5uGHxfYec7A0an+ztSbjuGkyr7y0qhbHkyTX2yfspvq+h1mtTh7/ax51JZ7HJY9GTnQ5XQWtZSygiqWIJGQpRACe7gfhJ7FrYfaa7lVTk7mDS3bOO/LInpRqKby0rsQ9uVX2SCrBapNQAjgfVKyK8a9pGXN+5d5ORkrStSjuqZfU1mO7zyei3usWYt2rPVpmiUPWCGUj2QOsnliX5VIbGW9xylKzuXcKnGLU8+HX+5QehXndeFH/2SjYfq7vqdPyt4Uf83/yY9C/6S592n9Xiw4yMuVv9Ol2v6EBsXo9ldVawu6vowuCv5xUySxz7XPqkFCnCbe28Gz1a8uranTdtHab47m+bqPQtmtC0mzrekoXKtUYFADXptneI4ADmeAl6lSowlmL39pyuoX2o3VHYrU2orf8AK1wKzQQHaI5GfXY+YtyR88Suv+b/ADoNzNtaBu6F/rLN0r0wdPYkAlXpkdxzjI8iR5yxer+Uabk1Jq+SXOmUvX6btotiwyVV3Dd2WqBSe7gR5ypUT93gzorKUFrFxF8WljwWST2e0rU69vTehqyimEUboJzTwANxhjgRyklKnVlFOM9xSvruxo15RrWz2svf09a7Tu2P0A2y3lT8ro196mysKRzhwGPrdh5/OZ0KWxtPaT7Ctqmoe8SoQ9lKGGmtro3cDl6FrdcXNTHrZppnsHrE48Tj4CY2CXxMn5W1JZpQ5t79Dk26ZaWsUKtcfmvzLceW6rHPiAwJImNxiNdOXDcT6OpVNJqU6PzfEu9r6rcXzajVLRbOqz1EZHpsFAYHfLKd0L2nOOXjLtacPZttnM6da3Du4RhFpqSzu4Ye/JQ9g/8AlWo+5V/8BlK2/oz/ADmOm1n/AKnbdsf9Rz7M0nfRb4Jz3978Kimz/wB0GY0k3bzx+cCXUJxjrFu58Meb2kvPBr2Gsb2vRK2uorR3WJNLiGGftYxxB7e6eW8ZyjiE8dRnrFe1o1VK4t3LK+bm7Cc0HZiqmopXrahRq1kyzqD+dK7hp8R4ECTU6DVXack35msvdTpz090qdCUYPcn+nOcmu72NWtWe60vUEVizEqrn1WJyQHQ5Az1Eec8lb7UnKlIzpay6VKNDUKDawt7XFc258/Xk37BbS3rXb2F0wqFQ+G4EqycxvD2lPHnxzMratPbdOe8j1rTbVWsbu3WznG7pT6nwfkejS+ckIAgCAVrVdj6VxeU71qrhqZpkKAN0+jbeGevjK87dSqKeeBuLbWKlC0lbKKalnfz71gk9f0O3vqfoqy5HMMODIe1T1fSSVKUaixIp2V9Ws6ntKT7VzPtKZS6J7cPlrmoU+6FUN+1x+kqKwjnidBLlZWccKms9OXjw/cvVhptGhSFCnTC0wMbvMEHnnPMnrzLsYRjHZS3HNVrmrWqurOWZPnKRedFNsz71OvURCc7mA2O5WJzjxzKcrGLe5nR0uVdeMMTgm+nh4r7YLC+xtm1otiVYomSrZ/OKxJJcHGM5J4Yx3Sf3eDhscxqlrNzG6d0mtp8VzNdH5v6yu2vRRbK+89xUdAc7gAUnuLceHgBIFYRzvZtqnKuvKGIQSfTx8v8AcsOymyVLTjVNOozel3chgOG7vYxj3vlJ6NBUs4fE1WpatUvlBTils54dePsY7J7IUtOaoyVXf0gUHeA4bpJ4Y8Z5Rt1Szh8T3U9XqX8YqcUtnPDrIGp0U2xJP5TV4knkn8JD7hHpZs48q66WPZx8zo0vo0t7etTrrcVCabq4BC4JU5weEyhZRjJSzwIrjlLWr0pUnBYkmufnJalshSW/Oo+lffJJ3MDd40/R+PLjJFbr2vtMlGWr1HZe57Kx08/HJIbS6Kt9QNuzlQSpyoGfVOeuSVaaqR2WVdPvZWdZVorLWfMw07Z+jStBYv8AnaYDKd8D1gWL9XIgngR2CeRpRUNh70ZV9Qq1Lp3Ufhlu4c27BU7nooti2UuKirn2SFYjuDcPnmVnYRzuZvKfKuuo4lTTfTvXkWfQ9lrazovRpb35wYd2OXbgQO7hk4AEsU6EacWlzmmvNUr3dWNSpj4eCXBGGyey9PTlqLTqM/pCpO9jhugjhjxnlGgqWcMy1PVJ38oucUsZ4dZE7f3OlOyWt6zI+7vpUVTmmCSvE4PAleWDy6uBkdzKk2ozL2iUtQhGVe1Sazhpvjjf5Z45KNqGjaPb03qC+Nw+CKdNAB6xGAXIzwB4nly8pSlToxWdrJ0lC81KvUUHR2Fzye/dz4633lq6M9GZ9OrpUyq3JdQevcKbm8PMt8JZtKbdJp85pOUF7GF/TlDe6eH35zj0LRsrs1T0+k9JHZw7b53gPuhccOrhLNGiqSwjTalqU76oqkkk0sbu3JAav0X2dZy9Ko9HJyVADIPdB4jwziQTsoSeU8GzteU9zSgo1IqWOfg+/pJTZfYi1sGNRS1SoQV3nxgA8wqjhx78yWjbQpvPOU9R1u4vY7EsRjxwvqyK1Hous6jl6VWpSz9kYZR7ueI+JkUrGDeU8F2hyouYR2akVLr4Pv5vImdldjrbT950LPUYYLvjIXnuqByGQJNRt40t64mv1LWK99iM8KK5l09LLHJzUiAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIBHaxodrdgLXoq+OROQw8GGCPIyOdKE/mRbtb64tXmjNr08OBEW/R/paMG/J846mdyvmpOD5yJWlJPOC9PlBfzjs+0x2JJ+OCzooAAAAA4ADkAOoCWTTttvLPsHggCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgH//Z" alt="TotalEnergies" /></div>
+      <div class="logo-text">
+        EHS Compliance
+        <span>Assessment Portal</span>
+      </div>
+    </div>
+    <button class="dark-toggle" id="darkToggle" onclick="toggleDark()">
+      <span id="darkIcon">🌙</span> Dark Mode
+    </button>
+  </div>
+</header>
+
+<!-- ═══════ PROGRESS BAR ══════════════════════════════════════ -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-labels">
+      <span id="progressLabel">0 of 10 questions answered</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ HERO ══════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">⚡ TotalEnergies — Environmental Compliance</div>
+  <h1>EHS Compliance<br/>Assessment</h1>
+  <p>Evaluate your team's knowledge of spill response, waste management, and environmental regulations.</p>
+</div>
+
+<!-- ═══════ FORM ═══════════════════════════════════════════════ -->
+<main class="main" id="formSection">
+<form id="ehsForm" novalidate>
+
+  <!-- SECTION 1: Respondent Info -->
+  <div class="card">
+    <div class="section-title">Respondent Information</div>
+    <div class="field-group">
+      <label class="field-label" for="fullName">Full Name <span class="req">*</span></label>
+      <input class="text-input" type="text" id="fullName" name="fullName" placeholder="Enter your full name" autocomplete="name"/>
+      <div class="field-error" id="err-fullName">⚠ Please enter your full name.</div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="jobTitle">Job Title <span class="req">*</span></label>
+      <input class="text-input" type="text" id="jobTitle" name="jobTitle" placeholder="Enter your job title"/>
+      <div class="field-error" id="err-jobTitle">⚠ Please enter your job title.</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Questionnaire -->
+  <div class="card">
+    <div class="section-title">Spill Response</div>
+
+    <!-- Q1 -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">1</span>
+        <div class="q-text">Upon discovery of an oil or chemical spill, the first action should be to:</div>
+      </div>
+      <div class="options-list">
+        <label class="option-label">
+          <input type="radio" name="q1" value="A"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">A</span>
+          Continue operations to avoid delays
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q1" value="B"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">B</span>
+          Stop the source of the spill and initiate containment measures
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q1" value="C"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">C</span>
+          Wash the spill away with water
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q1" value="D"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">D</span>
+          Wait for external authorities before acting
+        </label>
+      </div>
+      <div class="field-error" id="err-q1">⚠ Please select an answer.</div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">2</span>
+        <div class="q-text">Spill incidents must be reported to which of the following?</div>
+      </div>
+      <div class="options-list">
+        <label class="option-label">
+          <input type="radio" name="q2" value="A"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">A</span>
+          Site supervisor and HSE/Environment Team
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q2" value="B"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">B</span>
+          The Directorate of Petroleum Authority of Uganda (if required)
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q2" value="C"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">C</span>
+          National Environment Management Authority (where applicable)
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q2" value="D"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">D</span>
+          All of the above
+        </label>
+      </div>
+      <div class="field-error" id="err-q2">⚠ Please select an answer.</div>
+    </div>
+
+    <!-- Q3 True/False -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">3</span>
+        <div class="q-text">The spill response plan includes requirements for documentation, root cause analysis, and corrective actions after a spill incident.</div>
+      </div>
+      <div class="tf-group">
+        <label class="tf-label tf-true">
+          <input type="radio" name="q3" value="True"/>
+          <span class="tf-icon">✅</span> True
+        </label>
+        <label class="tf-label tf-false">
+          <input type="radio" name="q3" value="False"/>
+          <span class="tf-icon">❌</span> False
+        </label>
+      </div>
+      <div class="field-error" id="err-q3">⚠ Please select True or False.</div>
+    </div>
+
+    <!-- Q4 Short Answer -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">4</span>
+        <div class="q-text">What spill response equipment must be readily available at operational areas according to the spill response plan?</div>
+      </div>
+      <textarea class="text-input" name="q4" id="q4" rows="4" placeholder="Describe the required spill response equipment…"></textarea>
+      <div class="field-error" id="err-q4">⚠ Please provide your answer.</div>
+    </div>
+  </div>
+
+  <!-- Waste Management -->
+  <div class="card">
+    <div class="section-title">Waste Management</div>
+
+    <!-- Q5 -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">5</span>
+        <div class="q-text">What is the site team's primary responsibility under the waste management plan?</div>
+      </div>
+      <div class="options-list">
+        <label class="option-label">
+          <input type="radio" name="q5" value="A"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">A</span>
+          Ensure all waste is disposed of in approved facilities
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q5" value="B"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">B</span>
+          Burn all waste on site to save time
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q5" value="C"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">C</span>
+          Mix hazardous and non-hazardous waste for convenience
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q5" value="D"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">D</span>
+          Ignore small quantities of hazardous waste
+        </label>
+      </div>
+      <div class="field-error" id="err-q5">⚠ Please select an answer.</div>
+    </div>
+
+    <!-- Q6 True/False -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">6</span>
+        <div class="q-text">The site team is required to segregate, store, and dispose of all hazardous and non-hazardous waste according to the waste management plan and Uganda's environmental regulations.</div>
+      </div>
+      <div class="tf-group">
+        <label class="tf-label tf-true">
+          <input type="radio" name="q6" value="True"/>
+          <span class="tf-icon">✅</span> True
+        </label>
+        <label class="tf-label tf-false">
+          <input type="radio" name="q6" value="False"/>
+          <span class="tf-icon">❌</span> False
+        </label>
+      </div>
+      <div class="field-error" id="err-q6">⚠ Please select True or False.</div>
+    </div>
+
+    <!-- Q7 True/False -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">7</span>
+        <div class="q-text">The site team must maintain proper records of waste generation, transport, and disposal as per the Waste Management Plan.</div>
+      </div>
+      <div class="tf-group">
+        <label class="tf-label tf-true">
+          <input type="radio" name="q7" value="True"/>
+          <span class="tf-icon">✅</span> True
+        </label>
+        <label class="tf-label tf-false">
+          <input type="radio" name="q7" value="False"/>
+          <span class="tf-icon">❌</span> False
+        </label>
+      </div>
+      <div class="field-error" id="err-q7">⚠ Please select True or False.</div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="field-group">
+      <div class="q-header">
+        <span class="q-number">8</span>
+        <div class="q-text">Which of the following is mandatory for the site team under the Waste Management Plan?</div>
+      </div>
+      <div class="options-list">
+        <label class="option-label">
+          <input type="radio" name="q8" value="A"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">A</span>
+          Use color-coded bins and labeled containers for different waste types
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q8" value="B"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">B</span>
+          Dispose of oily rags in general trash
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q8" value="C"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">C</span>
+          Store chemicals randomly in open areas
+        </label>
+        <label class="option-label">
+          <input type="radio" name="q8" value="D"/>
+          <span class="radio-dot"></span>
+          <span class="option-key">D</span>
+          Keep waste unmonitored until project completion
+        </label>
+      </div>
+      <div class="field-error" id="err-q8">⚠ Please select an answer.</div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-area">
+    <button type="submit" class="btn-submit" id="submitBtn">
+      Submit Assessment
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/>
+      </svg>
+    </button>
+  </div>
+
+</form>
+</main>
+
+<!-- ═══════ SUCCESS SCREEN ════════════════════════════════════ -->
+<div id="success-screen">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <h2>Assessment Submitted!</h2>
+    <p>Thank you for completing the Environmental Compliance Assessment.</p>
+    <p style="font-size:13px;margin-top:6px;">Your responses have been sent to the EHS team.</p>
+    <div class="score-badge">
+      🎯 Score: <span id="scoreDisplay">—</span>
+    </div>
+    <br/>
+    <button class="btn-restart" onclick="resetForm()">↩ New Assessment</button>
+  </div>
+</div>
+
+<script>
+/* ─── WhatsApp number (Uganda format: country code 256 + number) ─ */
+const WA_NUMBER = '256752600668'; // 0752600668 → international format
+
+/* ─── Q labels for human-readable message ───────────────────── */
+const Q_LABELS = {
+  q1: { A:'A – Continue operations', B:'B – Stop source & contain ✅', C:'C – Wash away with water', D:'D – Wait for authorities' },
+  q2: { A:'A – Site supervisor & HSE', B:'B – Directorate of Petroleum Authority', C:'C – NEMA', D:'D – All of the above ✅' },
+  q3: { True:'True ✅', False:'False ❌' },
+  q5: { A:'A – Approved disposal facilities ✅', B:'B – Burn on site', C:'C – Mix hazardous/non-hazardous', D:'D – Ignore small quantities' },
+  q6: { True:'True ✅', False:'False ❌' },
+  q7: { True:'True ✅', False:'False ❌' },
+  q8: { A:'A – Color-coded bins & labels ✅', B:'B – Oily rags in general trash', C:'C – Store chemicals randomly', D:'D – Leave unmonitored' },
+};
+function label(q, val) { return (Q_LABELS[q] && Q_LABELS[q][val]) ? Q_LABELS[q][val] : val; }
+
+/* ─── Correct Answers & Scoring ─────────────────────────────── */
+const ANSWERS = { q1:'B', q2:'D', q3:'True', q5:'A', q6:'True', q7:'True', q8:'A' };
+const TOTAL_SCORED = Object.keys(ANSWERS).length;
+
+/* ─── Dark Mode ─────────────────────────────────────────────── */
+function toggleDark() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('darkIcon').textContent = isDark ? '🌙' : '☀️';
+}
+
+/* ─── Progress Tracking ─────────────────────────────────────── */
+const TOTAL_FIELDS = 10;
+function updateProgress() {
+  const f = document.getElementById('ehsForm');
+  let answered = 0;
+  if (f.fullName.value.trim()) answered++;
+  if (f.jobTitle.value.trim()) answered++;
+  ['q1','q2','q3','q4','q5','q6','q7','q8'].forEach(n => {
+    const el = f.elements[n];
+    if (!el) return;
+    if (el.type === 'textarea' || el.type === 'text') {
+      if (el.value.trim()) answered++;
+    } else {
+      if (f.querySelector(`[name="${n}"]:checked`)) answered++;
+    }
+  });
+  const pct = Math.round((answered / TOTAL_FIELDS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} of ${TOTAL_FIELDS} questions answered`;
+}
+document.getElementById('ehsForm').addEventListener('change', updateProgress);
+document.getElementById('ehsForm').addEventListener('input', updateProgress);
+
+/* ─── Validation ────────────────────────────────────────────── */
+function validate() {
+  let valid = true;
+  const f = document.getElementById('ehsForm');
+  const mark = (id, ok) => {
+    const inp = document.getElementById(id) || f.querySelector(`[name="${id}"]`);
+    const err = document.getElementById('err-' + id);
+    if (inp && inp.tagName !== 'FIELDSET') inp.classList.toggle('error', !ok);
+    if (err) err.classList.toggle('show', !ok);
+    if (!ok) valid = false;
+  };
+  mark('fullName', !!f.fullName.value.trim());
+  mark('jobTitle',  !!f.jobTitle.value.trim());
+  ['q1','q2','q3','q5','q6','q7','q8'].forEach(n => {
+    mark(n, !!f.querySelector(`[name="${n}"]:checked`));
+  });
+  mark('q4', !!document.getElementById('q4').value.trim());
+  return valid;
+}
+
+/* ─── Scoring ────────────────────────────────────────────────── */
+function calcScore(data) {
+  let correct = 0;
+  Object.entries(ANSWERS).forEach(([q, ans]) => { if (data[q] === ans) correct++; });
+  return { correct, total: TOTAL_SCORED, pct: Math.round((correct / TOTAL_SCORED) * 100) };
+}
+
+/* ─── Build WhatsApp message ─────────────────────────────────── */
+function buildWhatsAppMessage(data) {
+  const ts = new Date(data.timestamp).toLocaleString('en-UG', {
+    timeZone: 'Africa/Kampala', day:'2-digit', month:'short',
+    year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+  return [
+    '🌿 *EHS COMPLIANCE ASSESSMENT*',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    `👤 *Name:* ${data.fullName}`,
+    `💼 *Job Title:* ${data.jobTitle}`,
+    `🕐 *Submitted:* ${ts}`,
+    `🎯 *Score:* ${data._score}`,
+    '',
+    '── 🔴 SPILL RESPONSE ─────────────',
+    `*Q1* (First action on spill):`,
+    `   ${label('q1', data.q1)}`,
+    `*Q2* (Reporting recipients):`,
+    `   ${label('q2', data.q2)}`,
+    `*Q3* (Spill plan has documentation/RCA):`,
+    `   ${label('q3', data.q3)}`,
+    `*Q4* (Available spill equipment):`,
+    `   ${data.q4}`,
+    '',
+    '── ♻️ WASTE MANAGEMENT ───────────',
+    `*Q5* (Primary responsibility):`,
+    `   ${label('q5', data.q5)}`,
+    `*Q6* (Segregate/store/dispose per regs):`,
+    `   ${label('q6', data.q6)}`,
+    `*Q7* (Maintain waste records):`,
+    `   ${label('q7', data.q7)}`,
+    `*Q8* (Mandatory waste requirement):`,
+    `   ${label('q8', data.q8)}`,
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  ].join('\n');
+}
+
+/* ─── Form Submit ────────────────────────────────────────────── */
+document.getElementById('ehsForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!validate()) {
+    const firstErr = document.querySelector('.field-error.show');
+    if (firstErr) firstErr.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  const f = this;
+  const data = {
+    timestamp: new Date().toISOString(),
+    fullName:  f.fullName.value.trim(),
+    jobTitle:  f.jobTitle.value.trim(),
+    q1: (f.querySelector('[name="q1"]:checked') || {}).value || '',
+    q2: (f.querySelector('[name="q2"]:checked') || {}).value || '',
+    q3: (f.querySelector('[name="q3"]:checked') || {}).value || '',
+    q4: document.getElementById('q4').value.trim(),
+    q5: (f.querySelector('[name="q5"]:checked') || {}).value || '',
+    q6: (f.querySelector('[name="q6"]:checked') || {}).value || '',
+    q7: (f.querySelector('[name="q7"]:checked') || {}).value || '',
+    q8: (f.querySelector('[name="q8"]:checked') || {}).value || '',
+  };
+  const score = calcScore(data);
+  data._score = `${score.correct}/${score.total} (${score.pct}%)`;
+
+  // Build WhatsApp URL and open it
+  const message = buildWhatsAppMessage(data);
+  const waURL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(waURL, '_blank');
+
+  // Show success screen
+  document.getElementById('formSection').style.display = 'none';
+  const succ = document.getElementById('success-screen');
+  succ.style.display = 'block';
+  document.getElementById('scoreDisplay').textContent = data._score;
+  document.querySelector('.progress-fill').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+  document.getElementById('progressLabel').textContent = 'Assessment complete';
+  window.scrollTo({ top: 0, behavior:'smooth' });
+});
+
+/* ─── Reset Form ─────────────────────────────────────────────── */
+function resetForm() {
+  document.getElementById('ehsForm').reset();
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('formSection').style.display = 'block';
+  document.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+  document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
+  updateProgress();
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+</script>
+</body>
+</html>
